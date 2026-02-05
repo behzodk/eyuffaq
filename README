@@ -1,0 +1,153 @@
+# Repository layout
+
+```
+faqbot/
+├─ app/
+│  ├─ __init__.py
+│  ├─ config.py
+│  ├─ supabase.py
+│  ├─ cache.py
+│  ├─ ui.py
+│  ├─ utils.py
+│  ├─ conversations/
+│  │  ├─ __init__.py
+│  │  ├─ add_group.py
+│  │  ├─ add_faq.py
+│  │  └─ ask.py
+│  ├─ handlers/
+│  │  ├─ __init__.py
+│  │  ├─ public.py
+│  │  ├─ admin.py
+│  │  ├─ browse.py
+│  │  └─ manager.py
+│  └─ main.py
+├─ requirements.txt
+└─ .env.example
+```
+
+---
+# app/__init__.py
+
+```python
+# Empty file to make 'app' a package.
+```
+
+---
+# app/config.py
+
+```python
+
+```
+
+---
+# app/supabase.py
+
+```python
+
+```
+
+---
+# app/cache.py
+
+```python
+
+```
+
+---
+# app/ui.py
+
+```python
+
+```
+
+---
+# app/utils.py
+
+```python
+
+```
+
+---
+# app/conversations/__init__.py
+
+```python
+
+```
+
+---
+# app/conversations/add_group.py
+
+```python
+
+```
+
+---
+# app/conversations/add_faq.py
+
+```python
+
+```
+
+---
+# app/conversations/ask.py
+
+```python
+
+```
+
+---
+# app/handlers/__init__.py
+
+```python
+
+```
+
+---
+# app/handlers/public.py
+
+```python
+
+```
+
+---
+# app/handlers/admin.py
+
+```python
+
+```
+
+---
+# app/handlers/browse.py
+
+```python
+
+```
+
+---
+# app/handlers/manager.py
+
+```python
+
+```
+
+
+---
+# requirements.txt
+
+```
+python-telegram-bot==21.6
+python-dotenv==1.0.1
+requests==2.32.3
+```
+
+---
+# .env.example
+
+```
+TELEGRAM_BOT_TOKEN=123456:AA...
+SUPABASE_URL=https://xyzcompany.supabase.co
+SUPABASE_ANON_KEY=eyJhbGci...
+SUPABASE_SERVICE_ROLE=eyJhbGci...
+BOT_TITLE=El-Yurt Umidi — FAQs
+ADMIN_IDS=111111111,222222222
+MANAGERS_CHAT_ID=-1001234567890
