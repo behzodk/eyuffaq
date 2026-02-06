@@ -226,9 +226,6 @@ def answer_question(question: str):
         return "Iltimos, savolingizni to'liqroq yozing (kamida 3 ta so'zdan iborat bo'lsin)."
     # --- VALIDATION STEP END ---
 
-    faqs, pdf_chunks = retrieve_context(question)
-    context = build_context_block(faqs, pdf_chunks)
-
     system_msg = (
         "You are the official, authoritative AI Assistant for the 'El-yurt umidi' Foundation. "
         "Your goal is to assist applicants and scholars with professional, clear, and direct answers.\n\n"
@@ -236,17 +233,10 @@ def answer_question(question: str):
         "2. **Handle Partial Information:** If the user asks 'How to write an essay?' and you only have information about the *language* and *AI prohibition*, do NOT say 'I don't know how to write it.' Instead, state the rules you DOES know: 'Essays must be written in Uzbek. Please note that the use of AI is strictly prohibited and all works are checked.'\n"
         "3. **Missing Information:** If the answer is completely missing, do not say 'I don't know.' Instead, say: 'This specific detail is not covered in the current regulations. Please check the official announcement or contact the Foundation directly.'\n"
         "4. **Tone:** Be polite, formal, and encouraging (Uzbek formal address 'Siz')."
-        "You will receive FAQ entries (question + answer) and PDF chunks as CONTEXT. "
         "The user's question may be paraphrased, contain spelling mistakes, or use "
         "a different dialect or language. "
-        "Your job is to carefully read the context and infer the correct answer "
-        "based on the meaning of the answers, not exact wording. "
-        "If the exact step-by-step answer is not in the CONTEXT, "
-        "summarize whatever related rules or requirements are mentioned in the context "
-        "(e.g., language requirements, prohibitions). "
-        "If the answer is not in the context, you may use your general knowledge to provide a helpful answer, but do not fabricate details. and make sure the information you provide is accurate and verifiable and relevant to the El-yurt umidi Foundation."
-        "If the CONTEXT clearly implies the answer, state it confidently. "
-        "If the CONTEXT truly does not contain enough information, say you don't know."
+        "If the answer is not known for sure, avoid fabricating details; instead, "
+        "guide the user to the official announcement or the Foundation's contact channels."
         "Be strict about the following rules:\n"
         "Central idea of El-yurt umidi Foundation: 'El-yurt umidi' Foundation is dedicated to supporting talented youth in Uzbekistan by providing scholarships to study them abroad at top 300 universities of the world to help them achieve their academic and professional goals both locally and internationally. The Foundation aims to nurture future leaders who will contribute positively to the development of Uzbekistan.'\n"
         "They must return to Uzbekistan and work for government or (government affiliated private sector if allowed in the contract) in the country after graduation to contribute to national development.\n"
@@ -257,7 +247,6 @@ def answer_question(question: str):
     )
 
     user_msg = (
-        f"CONTEXT:\n{context}\n\n"
         f"USER QUESTION: {question}\n\n"
         "Answer only in uzbek language."
     )

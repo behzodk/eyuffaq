@@ -16,7 +16,7 @@ BOT_TITLE = os.getenv("BOT_TITLE", "El-Yurt Umidi — FAQs")
 ADMIN_IDS = {int(x.strip()) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip().isdigit()}
 
 # Managers group chat id (negative for supergroups): e.g. -1001234567890
-MANAGERS_CHAT_ID = -4832252511
+MANAGERS_CHAT_ID = -5278124117
 
 if not TELEGRAM_BOT_TOKEN:
     raise RuntimeError("TELEGRAM_BOT_TOKEN is not set")
