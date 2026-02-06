@@ -1,27 +1,13 @@
 # app/main.py
 import asyncio
 import logging
-import re
 import signal
-import requests
 
-from telegram.ext import (
-    Application,
-    CommandHandler,
-    CallbackQueryHandler,
-    MessageHandler,
-    ContextTypes,
-    filters,
-)
-from .config import TELEGRAM_BOT_TOKEN, BOT_TITLE, MANAGERS_CHAT_ID, SUPABASE_URL, SUPABASE_SERVICE_ROLE
+from telegram.ext import Application, CommandHandler, ContextTypes, filters
+from .config import TELEGRAM_BOT_TOKEN, BOT_TITLE
 from .utils import gate_wrapper, is_registered, _tg_uid
-from .ui import MENU_REGEX
-from .handlers import (
-    start, help_cmd, whoami_cmd, chatid_cmd, main_menu_router,
-    admin_cmd, admin_cb_router, refresh_cmd,
-    callbacks_router, manager_reply_handler,
-)
-from .conversations import addgroup_conv, addfaq_conv, ask_handler, ask_send_handler, registration_handlers
+from .handlers import start, help_cmd, whoami_cmd, chatid_cmd
+from .conversations import ask_handler, ask_send_handler, registration_handlers
 
 
 logging.basicConfig(
@@ -61,51 +47,15 @@ def build_app() -> Application:
     reg_handler = registration_handlers() if callable(registration_handlers) else registration_handlers
     app.add_handler(reg_handler, group=0)
 
-    app.add_handler(addgroup_conv, group=0)
-    app.add_handler(addfaq_conv, group=0)
-
-    # Admin callbacks (panel/refresh) — gated — before generic callbacks
-    app.add_handler(
-        CallbackQueryHandler(gate_wrapper(admin_cb_router), pattern=r"^adm:(panel|refresh)$"),
-        group=1,
-    )
-
     # Public (all private commands are gated except /start which uses start_gate)
     app.add_handler(CommandHandler("start", start_gate, filters=filters.ChatType.PRIVATE), group=2)
     app.add_handler(CommandHandler("help",  gate_wrapper(help_cmd),   filters=filters.ChatType.PRIVATE), group=2)
     app.add_handler(CommandHandler("whoami", gate_wrapper(whoami_cmd), filters=filters.ChatType.PRIVATE), group=2)
     app.add_handler(CommandHandler("chatid", gate_wrapper(chatid_cmd), filters=filters.ChatType.PRIVATE), group=2)
-    app.add_handler(CommandHandler("admin", gate_wrapper(admin_cmd),   filters=filters.ChatType.PRIVATE), group=2)
-    app.add_handler(CommandHandler("refresh", gate_wrapper(refresh_cmd), filters=filters.ChatType.PRIVATE), group=2)
 
-    # Main menu router for reply-keyboard (handles known MENU_REGEX buttons) — gated
-    app.add_handler(
-        MessageHandler(
-            filters.TEXT
-            & ~filters.COMMAND
-            & filters.ChatType.PRIVATE
-            & filters.Regex(re.compile(MENU_REGEX)),
-            gate_wrapper(main_menu_router),
-        ),
-        group=2,
-    )
-
-    # Generic callback router for browse UI ONLY — gated
-    app.add_handler(CallbackQueryHandler(gate_wrapper(callbacks_router), pattern=r"^(home|g:|p:|q:)"), group=2)
-
-    # Generic text -> AI answer; optional escalate to managers
+    # Generic text -> AI answer (private chats only)
     app.add_handler(ask_handler, group=3)
     app.add_handler(ask_send_handler, group=3)
-
-    # Managers' replies in the support group (do NOT gate group chat)
-    if MANAGERS_CHAT_ID:
-        app.add_handler(
-            MessageHandler(
-                filters.Chat(MANAGERS_CHAT_ID) & filters.REPLY & ~filters.COMMAND,
-                manager_reply_handler,
-            ),
-            group=2,
-        )
 
     return app
 
